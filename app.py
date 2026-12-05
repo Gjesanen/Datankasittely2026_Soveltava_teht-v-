@@ -2,13 +2,13 @@ import streamlit as st
 import sqlite3
 from contextlib import closing
 import pandas as pd
-from transform_games import prepare_games
+
 
 st.set_page_config(page_title="Steam games", layout="wide")
 st.title("Steam games")
 st.write("My game data dashboard")
 with closing(sqlite3.connect("file:games.db?mode=ro", uri=True)) as db:
-    games = pd.read_sql_query("SELECT * FROM games", db)
+    games = pd.read_sql_query("SELECT * FROM transformed_games", db)
     game_genres = pd.read_sql_query(
         """
         SELECT game_genres.app_id, genres.name AS genre
@@ -20,7 +20,6 @@ with closing(sqlite3.connect("file:games.db?mode=ro", uri=True)) as db:
 
 search = st.text_input("Search for a game")
 
-games = prepare_games(games)
 
 filtered_games = games[
     games["name"].str.contains(search, case=False, na=False, regex=False)
